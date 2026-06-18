@@ -1,0 +1,267 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .container { padding: 1.5rem 0; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab { padding: 8px 16px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); font-size: 13px; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); transition: all 0.15s; }
+  .tab.active { background: #3C3489; color: #EEEDFE; border-color: #3C3489; font-weight: 500; }
+  .tab:hover:not(.active) { background: var(--color-background-secondary); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .day-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .day-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .day-header { padding: 8px 12px; font-size: 12px; font-weight: 500; letter-spacing: 0.03em; }
+  .day-header.workday { background: #EEEDFE; color: #3C3489; }
+  .day-header.weekend { background: #E1F5EE; color: #0F6E56; }
+  .day-header.sunday { background: #FAEEDA; color: #854F0B; }
+  .block { padding: 7px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 12px; display: flex; align-items: flex-start; gap: 8px; }
+  .block:last-child { border-bottom: none; }
+  .block-time { color: var(--color-text-secondary); min-width: 72px; font-size: 11px; padding-top: 1px; }
+  .block-label { flex: 1; line-height: 1.4; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .dot-deep { background: #534AB7; }
+  .dot-content { background: #1D9E75; }
+  .dot-prospect { background: #BA7517; }
+  .dot-study { background: #378ADD; }
+  .dot-health { background: #D85A30; }
+  .dot-personal { background: #888780; }
+  .dot-church { background: #EF9F27; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 1.25rem; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .card-title { font-size: 14px; font-weight: 500; margin-bottom: 0.75rem; color: var(--color-text-primary); }
+  .rule-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; line-height: 1.5; }
+  .rule-item:last-child { border-bottom: none; }
+  .rule-num { font-weight: 500; color: #534AB7; min-width: 20px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .kpi-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 0.75rem 1rem; }
+  .kpi-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .kpi-val { font-size: 20px; font-weight: 500; }
+  .kpi-val.purple { color: #534AB7; }
+  .kpi-val.teal { color: #0F6E56; }
+  .kpi-val.amber { color: #854F0B; }
+  .kpi-val.coral { color: #993C1D; }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .badge-red { background: #FCEBEB; color: #A32D2D; }
+  .badge-green { background: #EAF3DE; color: #3B6D11; }
+  .survival-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 500px) { .survival-row { grid-template-columns: 1fr; } .day-grid { grid-template-columns: 1fr 1fr; } }
+  .alert { background: #FAEEDA; border-left: 3px solid #BA7517; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 0.75rem 1rem; font-size: 13px; line-height: 1.5; margin-bottom: 1rem; color: #633806; }
+</style>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="show('semana')">Semana ideal</button>
+    <button class="tab" onclick="show('sobrevivencia')">Semana mínima</button>
+    <button class="tab" onclick="show('regras')">Regras anti-procrastinação</button>
+    <button class="tab" onclick="show('kpis')">KPIs e metas</button>
+    <button class="tab" onclick="show('eliminar')">Eliminar</button>
+  </div>
+
+  <!-- SEMANA IDEAL -->
+  <div id="semana" class="section active">
+    <div class="legend">
+      <div class="legend-item"><div class="dot dot-deep"></div> Trabalho profundo</div>
+      <div class="legend-item"><div class="dot dot-content"></div> Conteúdo</div>
+      <div class="legend-item"><div class="dot dot-prospect"></div> Prospecção</div>
+      <div class="legend-item"><div class="dot dot-study"></div> Estudo/prática</div>
+      <div class="legend-item"><div class="dot dot-health"></div> Saúde/treino</div>
+      <div class="legend-item"><div class="dot dot-personal"></div> Pessoal/família</div>
+      <div class="legend-item"><div class="dot dot-church"></div> Igreja</div>
+    </div>
+    <div class="day-grid">
+      <!-- SEGUNDA -->
+      <div class="day-card">
+        <div class="day-header workday">Segunda</div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">06:30–07:00</div><div class="block-label">Check semanal + 1 prioridade do dia</div></div>
+        <div class="block"><div class="dot dot-prospect"></div><div class="block-time">07:00–08:00</div><div class="block-label">Prospecção: WhatsApp + follow-ups</div></div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">09:00–11:30</div><div class="block-label">Bloco profundo: aulas particulares</div></div>
+        <div class="block"><div class="dot dot-content"></div><div class="block-time">13:00–14:30</div><div class="block-label">Criação de conteúdo (gravação)</div></div>
+        <div class="block"><div class="dot dot-study"></div><div class="block-time">15:00–16:00</div><div class="block-label">Prática / repertório</div></div>
+        <div class="block"><div class="dot dot-health"></div><div class="block-time">17:00–18:00</div><div class="block-label">Treino físico</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">19:30–22:00</div><div class="block-label">Tempo com Myllena</div></div>
+      </div>
+      <!-- TERÇA -->
+      <div class="day-card">
+        <div class="day-header workday">Terça</div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">06:30–07:00</div><div class="block-label">Revisão do dia anterior + foco</div></div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">07:00–09:00</div><div class="block-label">Bloco profundo: edição de conteúdo</div></div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">09:30–12:00</div><div class="block-label">Aulas particulares</div></div>
+        <div class="block"><div class="dot dot-prospect"></div><div class="block-time">13:00–14:00</div><div class="block-label">Prospecção: indicações / escola</div></div>
+        <div class="block"><div class="dot dot-study"></div><div class="block-time">15:00–16:00</div><div class="block-label">Prática / repertório</div></div>
+        <div class="block"><div class="dot dot-health"></div><div class="block-time">17:00–18:00</div><div class="block-label">Treino físico</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">19:30–22:00</div><div class="block-label">Tempo livre / casal</div></div>
+      </div>
+      <!-- QUARTA -->
+      <div class="day-card">
+        <div class="day-header workday">Quarta</div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">06:30–07:00</div><div class="block-label">Planejamento micro da semana</div></div>
+        <div class="block"><div class="dot dot-content"></div><div class="block-time">07:00–09:00</div><div class="block-label">Criação de conteúdo (gravação/edição)</div></div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">09:30–12:00</div><div class="block-label">Aulas particulares</div></div>
+        <div class="block"><div class="dot dot-prospect"></div><div class="block-time">13:00–14:00</div><div class="block-label">Prospecção: comunidade / IEQ</div></div>
+        <div class="block"><div class="dot dot-study"></div><div class="block-time">15:00–16:30</div><div class="block-label">Estudo técnico musical</div></div>
+        <div class="block"><div class="dot dot-health"></div><div class="block-time">17:00–18:00</div><div class="block-label">Treino físico</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">19:30–22:00</div><div class="block-label">Tempo com Myllena</div></div>
+      </div>
+      <!-- QUINTA -->
+      <div class="day-card">
+        <div class="day-header workday">Quinta</div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">06:30–07:00</div><div class="block-label">Check de progresso semanal</div></div>
+        <div class="block"><div class="dot dot-content"></div><div class="block-time">07:00–09:00</div><div class="block-label">Publicação / captions / Instagram</div></div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">09:30–12:00</div><div class="block-label">Aulas particulares</div></div>
+        <div class="block"><div class="dot dot-prospect"></div><div class="block-time">13:00–14:00</div><div class="block-label">Prospecção: cold contacts / DMs</div></div>
+        <div class="block"><div class="dot dot-study"></div><div class="block-time">15:00–16:00</div><div class="block-label">Prática / repertório</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">17:00–19:00</div><div class="block-label">Buffer livre / recarga</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">19:30–22:00</div><div class="block-label">Tempo livre / casal</div></div>
+      </div>
+      <!-- SEXTA -->
+      <div class="day-card">
+        <div class="day-header workday">Sexta</div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">06:30–07:00</div><div class="block-label">Revisão semanal: o que funcionou?</div></div>
+        <div class="block"><div class="dot dot-content"></div><div class="block-time">07:00–09:00</div><div class="block-label">Gravação de conteúdo para semana seguinte</div></div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">09:30–12:00</div><div class="block-label">Aulas particulares</div></div>
+        <div class="block"><div class="dot dot-health"></div><div class="block-time">13:00–14:00</div><div class="block-label">Treino físico</div></div>
+        <div class="block"><div class="dot dot-study"></div><div class="block-time">15:00–16:00</div><div class="block-label">Prática livre / criatividade</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">18:00–23:00</div><div class="block-label">Date night / tempo com Myllena</div></div>
+      </div>
+      <!-- SÁBADO -->
+      <div class="day-card">
+        <div class="day-header weekend">Sábado</div>
+        <div class="block"><div class="dot dot-study"></div><div class="block-time">09:00–11:00</div><div class="block-label">Prática musical profunda / performance</div></div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">11:00–12:00</div><div class="block-label">Check-in com irmão (accountability)</div></div>
+        <div class="block"><div class="dot dot-content"></div><div class="block-time">13:00–14:30</div><div class="block-label">Conteúdo ou edição backlog</div></div>
+        <div class="block"><div class="dot dot-health"></div><div class="block-time">15:00–16:00</div><div class="block-label">Treino ou atividade ao ar livre</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">17:00–23:00</div><div class="block-label">Família / descanso / recarga</div></div>
+      </div>
+      <!-- DOMINGO -->
+      <div class="day-card">
+        <div class="day-header sunday">Domingo</div>
+        <div class="block"><div class="dot dot-church"></div><div class="block-time">Manhã</div><div class="block-label">Igreja IEQ + ministério de louvor</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">Tarde</div><div class="block-label">Almoço família / descanso</div></div>
+        <div class="block"><div class="dot dot-deep"></div><div class="block-time">18:00–19:00</div><div class="block-label">Planejamento da semana seguinte (30min max)</div></div>
+        <div class="block"><div class="dot dot-personal"></div><div class="block-time">Noite</div><div class="block-label">Noite tranquila com Myllena</div></div>
+      </div>
+    </div>
+    <div class="alert">
+      Bloco profundo = celular virado, sem notificações, fone de ouvido. Começa com 1 minuto de instrumento para ativar o modo músico. A tarefa mais difícil do dia vai sempre no primeiro bloco.
+    </div>
+  </div>
+
+  <!-- SEMANA MÍNIMA -->
+  <div id="sobrevivencia" class="section">
+    <div class="alert">Semana de sobrevivência. Use quando a vida descarrilar. Não é vacância — é o chão mínimo que impede regressão.</div>
+    <div class="survival-row">
+      <div class="card">
+        <div class="card-title">O que mantém de pé</div>
+        <div class="rule-item"><div class="rule-num">1</div><div>Dar as aulas já agendadas. Sem cancelar.</div></div>
+        <div class="rule-item"><div class="rule-num">2</div><div>Enviar 2 mensagens de prospecção por dia — qualquer dia, qualquer hora.</div></div>
+        <div class="rule-item"><div class="rule-num">3</div><div>Publicar 1 conteúdo no Instagram — pode ser simples, pode ser imperfeito.</div></div>
+        <div class="rule-item"><div class="rule-num">4</div><div>Tocar pelo menos 15 minutos por dia. Não praticar — só tocar.</div></div>
+        <div class="rule-item"><div class="rule-num">5</div><div>Check-in de sábado com irmão: não pular.</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">O que suspende sem culpa</div>
+        <div class="rule-item"><div class="rule-num">—</div><div>Edição elaborada de vídeo</div></div>
+        <div class="rule-item"><div class="rule-num">—</div><div>Cold contacts novos</div></div>
+        <div class="rule-item"><div class="rule-num">—</div><div>Estudo técnico formal</div></div>
+        <div class="rule-item"><div class="rule-num">—</div><div>Treino físico (substitui por caminhada)</div></div>
+        <div class="rule-item"><div class="rule-num">—</div><div>Planejamento elaborado</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Rotina mínima diária (40 minutos totais)</div>
+      <div class="rule-item"><div class="rule-num" style="color:#854F0B">07h</div><div>Abrir o Todoist. Escolher 1 tarefa de prospecção. Executar agora, leva 5 min.</div></div>
+      <div class="rule-item"><div class="rule-num" style="color:#854F0B">—</div><div>Tocar 15 minutos. Qualquer coisa. Não é ensaio, é presença.</div></div>
+      <div class="rule-item"><div class="rule-num" style="color:#854F0B">—</div><div>Antes de dormir: anotar 1 coisa que executou. Só 1.</div></div>
+    </div>
+  </div>
+
+  <!-- REGRAS ANTI-PROCRASTINAÇÃO -->
+  <div id="regras" class="section">
+    <div class="card">
+      <div class="card-title">Regras anti-procrastinação — específicas para o seu perfil</div>
+      <div class="rule-item"><div class="rule-num">R1</div><div><strong style="font-weight:500">A regra dos 2 minutos invertida.</strong> Se uma tarefa de alto valor (prospecção, gravar conteúdo) demorar menos de 10 minutos para começar, você não tem permissão de adiar. Começa agora.</div></div>
+      <div class="rule-item"><div class="rule-num">R2</div><div><strong style="font-weight:500">Nenhum pré-requisito inventado.</strong> Se você se pegar pensando "quando eu tiver X, vou fazer Y" — Y começa hoje com o que existe. Gravar com celular conta. Mandar mensagem sem roteiro conta.</div></div>
+      <div class="rule-item"><div class="rule-num">R3</div><div><strong style="font-weight:500">O trabalho bom começa feio.</strong> O primeiro vídeo vai ser ruim. A primeira mensagem vai soar estranha. Isso é o preço de entrada. Não existe versão polida antes de existir versão enviada.</div></div>
+      <div class="rule-item"><div class="rule-num">R4</div><div><strong style="font-weight:500">Proibido planejar o que já está decidido.</strong> Se você já sabe que precisa mandar WhatsApp para 5 pessoas, não replaneie — execute. Planejamento adicional em tarefas decididas é procrastinação disfarçada.</div></div>
+      <div class="rule-item"><div class="rule-num">R5</div><div><strong style="font-weight:500">Sua melhor hora vai para a tarefa mais difícil.</strong> 07h–09h é sagrado para execução de alto valor. Não abre email, não abre Instagram, não faz tarefa fácil primeiro.</div></div>
+      <div class="rule-item"><div class="rule-num">R6</div><div><strong style="font-weight:500">Regra do "só começa".</strong> Quando a motivação estiver baixa, o compromisso é só iniciar: abrir o app de gravação, digitar o primeiro nome na lista de contatos. Só iniciar. O momentum aparece depois que você começa.</div></div>
+      <div class="rule-item"><div class="rule-num">R7</div><div><strong style="font-weight:500">Velocidade de decisão sobre perfeição de resultado.</strong> Uma mensagem de prospecção enviada hoje vale mais que dez rascunhos não enviados. Um vídeo postado imperfeito vale mais que um roteiro perfeito não gravado.</div></div>
+      <div class="rule-item"><div class="rule-num">R8</div><div><strong style="font-weight:500">Sábado é o espelho da semana.</strong> No check-in com seu irmão: 3 perguntas fixas — O que executei? O que evitei? O que farei diferente? Sem análise longa. Só resposta honesta.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Protocolo para dias desmotivados</div>
+      <div class="rule-item"><div class="rule-num">1</div><div>Não negocie com a motivação. Ela não precisa existir para você começar.</div></div>
+      <div class="rule-item"><div class="rule-num">2</div><div>Reduza o escopo, não o compromisso. Em vez de "criar conteúdo", "gravar 1 clip de 30 segundos". Em vez de "prospectar", "mandar 1 mensagem".</div></div>
+      <div class="rule-item"><div class="rule-num">3</div><div>Toque o instrumento por 5 minutos antes de qualquer outra tarefa. Reconecta com identidade.</div></div>
+      <div class="rule-item"><div class="rule-num">4</div><div>Lembre a razão: ser o provedor principal da família. Isso não espera você se sentir bem.</div></div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div id="kpis" class="section">
+    <div class="kpi-grid" style="margin-bottom:1.25rem">
+      <div class="kpi-card"><div class="kpi-label">Meta de alunos (90 dias)</div><div class="kpi-val purple">11</div></div>
+      <div class="kpi-card"><div class="kpi-label">Prospecções por semana</div><div class="kpi-val amber">10</div></div>
+      <div class="kpi-card"><div class="kpi-label">Posts no Instagram / semana</div><div class="kpi-val teal">3</div></div>
+      <div class="kpi-card"><div class="kpi-label">Horas de prática semanal</div><div class="kpi-val coral">7h</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Metas semanais mínimas obrigatórias</div>
+      <div class="rule-item"><div class="rule-num">✓</div><div>Dar 100% das aulas agendadas (sem cancelamento sem aviso)</div></div>
+      <div class="rule-item"><div class="rule-num">✓</div><div>Enviar no mínimo 10 mensagens de prospecção (WhatsApp, DM, indicação)</div></div>
+      <div class="rule-item"><div class="rule-num">✓</div><div>Publicar 3 conteúdos no Instagram (1 performance + 1 bastidores + 1 contexto)</div></div>
+      <div class="rule-item"><div class="rule-num">✓</div><div>Praticar instrumento pelo menos 7h no total</div></div>
+      <div class="rule-item"><div class="rule-num">✓</div><div>Fazer o check-in de sábado com seu irmão</div></div>
+      <div class="rule-item"><div class="rule-num">✓</div><div>Ter pelo menos 1 date night real com Myllena</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Indicadores de progresso (revisão mensal)</div>
+      <div class="rule-item"><div class="rule-num">📈</div><div>Número de alunos ativos (meta: +1 a cada 2 semanas nas primeiras 10 semanas)</div></div>
+      <div class="rule-item"><div class="rule-num">📈</div><div>Seguidores no Instagram (meta: crescimento consistente, não viral)</div></div>
+      <div class="rule-item"><div class="rule-num">📈</div><div>Receita mensal bruta com aulas</div></div>
+      <div class="rule-item"><div class="rule-num">📈</div><div>Taxa de execução semanal (metas cumpridas ÷ metas estabelecidas)</div></div>
+      <div class="rule-item"><div class="rule-num">📈</div><div>Semanas consecutivas sem quebrar rotina mínima</div></div>
+    </div>
+  </div>
+
+  <!-- ELIMINAR -->
+  <div id="eliminar" class="section">
+    <div class="survival-row">
+      <div class="card">
+        <div class="card-title">Eliminar imediatamente <span class="badge badge-red">corta agora</span></div>
+        <div class="rule-item"><div class="rule-num">✕</div><div>Scroll passivo em redes sociais no período da manhã</div></div>
+        <div class="rule-item"><div class="rule-num">✕</div><div>Consumo de conteúdo educacional sobre marketing/produtividade sem executar</div></div>
+        <div class="rule-item"><div class="rule-num">✕</div><div>Replanejamento de tarefas já decididas</div></div>
+        <div class="rule-item"><div class="rule-num">✕</div><div>Perfeccionar peças de conteúdo por mais de 30 minutos</div></div>
+        <div class="rule-item"><div class="rule-num">✕</div><div>Criar pré-requisitos para prospecção ("quando eu tiver perfil melhor...")</div></div>
+        <div class="rule-item"><div class="rule-num">✕</div><div>Reuniões ou comprometimentos sem retorno financeiro direto</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distrações que vão te sabotar <span class="badge badge-red">conhece suas armadilhas</span></div>
+        <div class="rule-item"><div class="rule-num">⚠</div><div>YouTube / podcasts educacionais no horário de execução (estudo disfarçado de trabalho)</div></div>
+        <div class="rule-item"><div class="rule-num">⚠</div><div>Otimizar a rotina em vez de executar a rotina</div></div>
+        <div class="rule-item"><div class="rule-num">⚠</div><div>Comparar seu progresso inicial com músicos consolidados</div></div>
+        <div class="rule-item"><div class="rule-num">⚠</div><div>Esperar inspiração antes de gravar conteúdo</div></div>
+        <div class="rule-item"><div class="rule-num">⚠</div><div>Aceitar que "o valor real se impõe sozinho" — não se impõe, precisa ser mostrado</div></div>
+        <div class="rule-item"><div class="rule-num">⚠</div><div>Aulas em excesso que consomem energia sem construir audiência</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Reduzir (não eliminar, mas controlar)</div>
+      <div class="rule-item"><div class="rule-num">→</div><div>Tempo de resposta a mensagens não urgentes (checar em 2 janelas fixas por dia: 12h e 18h)</div></div>
+      <div class="rule-item"><div class="rule-num">→</div><div>Encontros sociais em dias úteis fora do bloco pessoal noturno</div></div>
+      <div class="rule-item"><div class="rule-num">→</div><div>Estudo técnico formal (máx 1h/dia — a prática conta mais)</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+  }
+</script>
